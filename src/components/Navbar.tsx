@@ -13,15 +13,10 @@ export default function Navbar() {
   const pathname = usePathname();
   const supabase = createClient();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    setIsDesktop(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
+    setMobileOpen(false);
+  }, [pathname]);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -44,6 +39,17 @@ export default function Navbar() {
 
   return (
     <>
+      <style>{`
+        .nav-desktop { display: flex; }
+        .nav-hamburger { display: none; }
+        .nav-brand-text { display: block; }
+        @media (max-width: 767px) {
+          .nav-desktop { display: none !important; }
+          .nav-hamburger { display: block !important; }
+          .nav-brand-text { display: none; }
+        }
+      `}</style>
+
       <nav style={{
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
         background: "var(--cream)", borderBottom: "1px solid var(--navy)",
@@ -61,60 +67,53 @@ export default function Navbar() {
               justifyContent: "center", color: "white", fontWeight: 900, fontSize: "0.75rem",
               background: "var(--red)", flexShrink: 0,
             }}>M</div>
-            <span style={{
+            <span className="nav-brand-text" style={{
               fontWeight: 900, fontSize: "0.875rem", letterSpacing: "0.2em",
               textTransform: "uppercase", color: "var(--navy)",
-              display: isDesktop ? "block" : "none",
             }}>Munken</span>
           </Link>
 
           {/* Desktop links */}
-          {isDesktop && (
-            <div style={{ display: "flex", alignItems: "center", gap: "2.5rem" }}>
-              <Link href="/manifesto" style={navLink(pathname === "/manifesto")}>Manifest</Link>
-              <Link href="/feelings" style={navLink(pathname === "/feelings")}>Fellesskap</Link>
-            </div>
-          )}
+          <div className="nav-desktop" style={{ alignItems: "center", gap: "2.5rem" }}>
+            <Link href="/manifesto" style={navLink(pathname === "/manifesto")}>Manifest</Link>
+            <Link href="/feelings" style={navLink(pathname === "/feelings")}>Fellesskap</Link>
+          </div>
 
           {/* Desktop auth */}
-          {isDesktop && (
-            <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
-              {!loading && (
-                user ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                    <span style={{ fontSize: "0.75rem", color: "var(--grey)", fontFamily: "var(--font-mono), monospace" }}>
-                      {user.user_metadata?.full_name || user.email?.split("@")[0]}
-                    </span>
-                    <button onClick={handleSignOut}
-                      style={{ padding: "0.375rem", color: "var(--navy)", background: "none", border: "none", cursor: "pointer" }}
-                      title="Logg ut">
-                      <LogOut size={16} />
-                    </button>
-                  </div>
-                ) : (
-                  <Link href="/auth" style={{
-                    padding: "0.5rem 1.25rem", fontSize: "0.75rem", fontWeight: 700,
-                    textTransform: "uppercase", letterSpacing: "0.15em", color: "white",
-                    background: "var(--navy)", fontFamily: "var(--font-mono), monospace",
-                    textDecoration: "none",
-                  }}>Logg inn</Link>
-                )
-              )}
-            </div>
-          )}
+          <div className="nav-desktop" style={{ alignItems: "center", gap: "1.25rem" }}>
+            {!loading && (
+              user ? (
+                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                  <span style={{ fontSize: "0.75rem", color: "var(--grey)", fontFamily: "var(--font-mono), monospace" }}>
+                    {user.user_metadata?.full_name || user.email?.split("@")[0]}
+                  </span>
+                  <button onClick={handleSignOut}
+                    style={{ padding: "0.375rem", color: "var(--navy)", background: "none", border: "none", cursor: "pointer" }}
+                    title="Logg ut">
+                    <LogOut size={16} />
+                  </button>
+                </div>
+              ) : (
+                <Link href="/auth" style={{
+                  padding: "0.5rem 1.25rem", fontSize: "0.75rem", fontWeight: 700,
+                  textTransform: "uppercase", letterSpacing: "0.15em", color: "white",
+                  background: "var(--navy)", fontFamily: "var(--font-mono), monospace",
+                  textDecoration: "none",
+                }}>Logg inn</Link>
+              )
+            )}
+          </div>
 
           {/* Mobile hamburger */}
-          {!isDesktop && (
-            <button style={{ padding: "0.5rem", color: "var(--navy)", background: "none", border: "none", cursor: "pointer" }}
-              onClick={() => setMobileOpen(!mobileOpen)}>
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          )}
+          <button className="nav-hamburger" style={{ padding: "0.5rem", color: "var(--navy)", background: "none", border: "none", cursor: "pointer" }}
+            onClick={() => setMobileOpen(!mobileOpen)}>
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </nav>
 
       {/* Mobile menu */}
-      {mobileOpen && !isDesktop && (
+      {mobileOpen && (
         <div style={{
           position: "fixed", inset: 0, zIndex: 40,
           background: "var(--cream)", padding: "clamp(2rem, 8vw, 8rem)",
