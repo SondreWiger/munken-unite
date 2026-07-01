@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Mail, Lock, User, Eye, EyeOff, CheckCircle } from "lucide-react";
 
 export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -19,9 +21,19 @@ export default function AuthPage() {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true); setError(""); setMessage("");
+
     if (isSignUp) {
+      if (!name.trim()) {
+        setError("Navn er påkrevd");
+        setLoading(false);
+        return;
+      }
       const { error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+        email, password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: { full_name: name.trim() },
+        },
       });
       if (error) setError(error.message);
       else setMessage("Sjekk e-posten din for bekreftelseslenken!");
@@ -31,6 +43,18 @@ export default function AuthPage() {
       else { router.push("/"); router.refresh(); }
     }
     setLoading(false);
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: "100%", padding: "1rem 1.25rem", fontSize: "1rem",
+    outline: "none", background: "var(--cream)",
+    border: "1px solid var(--navy)", color: "var(--black)",
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: "block", fontSize: "0.75rem", fontWeight: 500, textTransform: "uppercase",
+    letterSpacing: "0.1em", marginBottom: "0.75rem", color: "var(--navy)",
+    fontFamily: "var(--font-mono), monospace",
   };
 
   return (
@@ -50,66 +74,83 @@ export default function AuthPage() {
       </button>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-        style={{ width: "100%", maxWidth: "32rem" }}>
+        style={{ width: "100%", maxWidth: "28rem" }}>
 
-        <div style={{ marginBottom: "5rem" }}>
-          <span style={{
-            fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem",
-            letterSpacing: "0.1em", color: "var(--red)", border: "1px solid var(--red)",
-            padding: "3px 8px", display: "inline-block", marginBottom: "2rem",
-          }}>Auth</span>
+        <div style={{ marginBottom: "3rem", textAlign: "center" }}>
+          <div style={{
+            width: "3rem", height: "3rem", display: "flex", alignItems: "center",
+            justifyContent: "center", color: "white", fontWeight: 900, fontSize: "1rem",
+            background: "var(--red)", margin: "0 auto 1.5rem",
+          }}>M</div>
           <h1 style={{
-            fontSize: "clamp(2.5rem, 5vw, 3.5rem)", fontWeight: 900, textTransform: "uppercase",
-            letterSpacing: "-0.03em", marginBottom: "2rem",
+            fontSize: "clamp(2rem, 4vw, 2.5rem)", fontWeight: 900, textTransform: "uppercase",
+            letterSpacing: "-0.03em", marginBottom: "1rem",
             color: "var(--navy)", fontFamily: "var(--font-sans), sans-serif",
           }}>
-            {isSignUp ? "Bli Med" : "Velkommen Tilbake"}
+            {isSignUp ? "Bli Med" : "Logg Inn"}
           </h1>
-          <div style={{ width: "3rem", height: "3px", background: "var(--red)", marginBottom: "2rem" }} />
-          <p style={{ fontSize: "1rem", lineHeight: 1.6, color: "var(--grey)" }}>
-            {isSignUp ? "Opprett konto for å signere manifestet" : "Logg inn for å legge til din stemme"}
+          <p style={{ fontSize: "0.875rem", lineHeight: 1.6, color: "var(--grey)" }}>
+            {isSignUp
+              ? "Opprett konto for å signere manifestet"
+              : "Logg inn for å signere og dele dine tanker"}
           </p>
         </div>
 
-        <div style={{ padding: "clamp(2rem, 4vw, 3.5rem)", background: "var(--white)", border: "1px solid var(--navy)" }}>
-          <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: "2.5rem" }}>
+        <div style={{ padding: "clamp(2rem, 4vw, 3rem)", background: "var(--white)", border: "1px solid var(--navy)" }}>
+          <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+            <AnimatePresence mode="wait">
+              {isSignUp && (
+                <motion.div key="name"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2 }}
+                  style={{ overflow: "hidden" }}>
+                  <label style={labelStyle}>Fullt Navn</label>
+                  <div style={{ position: "relative" }}>
+                    <User size={16} style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "var(--grey)" }} />
+                    <input type="text" value={name} onChange={(e) => setName(e.target.value)}
+                      placeholder="Ola Nordmann" required={isSignUp}
+                      style={{ ...inputStyle, paddingLeft: "2.75rem" }} />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div>
-              <label style={{
-                display: "block", fontSize: "0.75rem", fontWeight: 500, textTransform: "uppercase",
-                letterSpacing: "0.1em", marginBottom: "1rem", color: "var(--navy)",
-                fontFamily: "var(--font-mono), monospace",
-              }}>E-post</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="din@epost.no" required
-                style={{
-                  width: "100%", padding: "1rem 1.25rem", fontSize: "1rem",
-                  outline: "none", background: "var(--cream)",
-                  border: "1px solid var(--navy)", color: "var(--black)",
-                }} />
+              <label style={labelStyle}>E-post</label>
+              <div style={{ position: "relative" }}>
+                <Mail size={16} style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "var(--grey)" }} />
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="din@epost.no" required
+                  style={{ ...inputStyle, paddingLeft: "2.75rem" }} />
+              </div>
             </div>
+
             <div>
-              <label style={{
-                display: "block", fontSize: "0.75rem", fontWeight: 500, textTransform: "uppercase",
-                letterSpacing: "0.1em", marginBottom: "1rem", color: "var(--navy)",
-                fontFamily: "var(--font-mono), monospace",
-              }}>Passord</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ditt passord" required minLength={6}
-                style={{
-                  width: "100%", padding: "1rem 1.25rem", fontSize: "1rem",
-                  outline: "none", background: "var(--cream)",
-                  border: "1px solid var(--navy)", color: "var(--black)",
-                }} />
+              <label style={labelStyle}>Passord</label>
+              <div style={{ position: "relative" }}>
+                <Lock size={16} style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "var(--grey)" }} />
+                <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minst 6 tegn" required minLength={6}
+                  style={{ ...inputStyle, paddingLeft: "2.75rem", paddingRight: "2.75rem" }} />
+                <button type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{ position: "absolute", right: "1rem", top: "50%", transform: "translateY(-50%)", color: "var(--grey)", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
 
             {error && (
               <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                style={{ padding: "1rem 1.25rem", fontSize: "0.875rem", background: "rgba(192, 57, 43, 0.1)", border: "1px solid rgba(192, 57, 43, 0.3)", color: "var(--red)" }}>
+                style={{ padding: "0.875rem 1rem", fontSize: "0.8125rem", background: "rgba(192, 57, 43, 0.08)", border: "1px solid rgba(192, 57, 43, 0.25)", color: "var(--red)" }}>
                 {error}
               </motion.div>
             )}
             {message && (
               <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                style={{ padding: "1rem 1.25rem", fontSize: "0.875rem", background: "rgba(10, 30, 61, 0.05)", border: "1px solid rgba(10, 30, 61, 0.2)", color: "var(--navy)" }}>
-                {message}
+                style={{ padding: "0.875rem 1rem", fontSize: "0.8125rem", background: "rgba(10, 30, 61, 0.05)", border: "1px solid rgba(10, 30, 61, 0.15)", color: "var(--navy)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <CheckCircle size={14} /> {message}
               </motion.div>
             )}
 
@@ -120,16 +161,16 @@ export default function AuthPage() {
                 display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem",
                 background: "var(--red)", color: "var(--cream)",
                 fontFamily: "var(--font-mono), monospace", border: "none", cursor: "pointer",
-                opacity: loading ? 0.5 : 1,
+                opacity: loading ? 0.5 : 1, marginTop: "0.5rem",
               }}>
               {loading ? (
-                <div className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: "rgba(255,255,255,0.3)", borderTopColor: "white" }} />
+                <div style={{ width: "1rem", height: "1rem", borderWidth: "2px", borderStyle: "solid", borderColor: "rgba(255,255,255,0.3)", borderTopColor: "white", borderRadius: "50%", animation: "spin 0.6s linear infinite" }} />
               ) : (<>{isSignUp ? "Opprett Konto" : "Logg Inn"} <span>→</span></>)}
             </button>
           </form>
 
-          <div style={{ marginTop: "3.5rem", paddingTop: "3rem", borderTop: "1px solid var(--grey-light)" }}>
-            <button onClick={() => { setIsSignUp(!isSignUp); setError(""); setMessage(""); }}
+          <div style={{ marginTop: "2rem", paddingTop: "1.5rem", borderTop: "1px solid var(--grey-light)", textAlign: "center" }}>
+            <button onClick={() => { setIsSignUp(!isSignUp); setError(""); setMessage(""); setPassword(""); }}
               style={{
                 fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em",
                 color: "var(--navy)", fontFamily: "var(--font-mono), monospace",
@@ -139,7 +180,18 @@ export default function AuthPage() {
             </button>
           </div>
         </div>
+
+        {isSignUp && (
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            style={{ marginTop: "1.5rem", fontSize: "0.75rem", lineHeight: 1.6, color: "var(--grey)", textAlign: "center" }}>
+            Navnet ditt vises når du signerer manifestet.
+          </motion.p>
+        )}
       </motion.div>
+
+      <style>{`
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      `}</style>
     </div>
   );
 }

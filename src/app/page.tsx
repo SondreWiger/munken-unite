@@ -96,7 +96,7 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
-
+                <br></br>
       {/* STATS */}
       <section style={{ borderTop: "1px solid var(--navy)", borderBottom: "1px solid var(--navy)" }}>
         <div className="max-w-[1200px] mx-auto">
