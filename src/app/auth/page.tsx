@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Mail, Lock, User, Eye, EyeOff, CheckCircle } from "lucide-react";
+import { ArrowLeft, Mail, Lock, User, Eye, EyeOff } from "lucide-react";
 
 export default function AuthPage() {
   const [email, setEmail] = useState("");
@@ -44,6 +44,61 @@ export default function AuthPage() {
     }
     setLoading(false);
   };
+
+  if (message) {
+    return (
+      <div style={{
+        minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "clamp(2rem, 8vw, 8rem)", background: "var(--cream)",
+      }}>
+        <button onClick={() => router.push("/")}
+          style={{
+            position: "fixed", top: "2rem", left: "clamp(2rem, 8vw, 8rem)",
+            display: "flex", alignItems: "center", gap: "0.5rem",
+            fontSize: "0.75rem", fontWeight: 500, textTransform: "uppercase",
+            letterSpacing: "0.15em", color: "var(--navy)",
+            fontFamily: "var(--font-mono), monospace", background: "none", border: "none", cursor: "pointer",
+          }}>
+          <ArrowLeft size={12} /> Tilbake
+        </button>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+          style={{ width: "100%", maxWidth: "28rem", textAlign: "center" }}>
+          <div style={{
+            width: "4rem", height: "4rem", display: "flex", alignItems: "center",
+            justifyContent: "center", margin: "0 auto 2rem",
+            background: "var(--navy)",
+          }}>
+            <Mail size={24} style={{ color: "white" }} />
+          </div>
+          <h1 style={{
+            fontSize: "clamp(2rem, 4vw, 2.5rem)", fontWeight: 900, textTransform: "uppercase",
+            letterSpacing: "-0.03em", marginBottom: "1.5rem",
+            color: "var(--navy)", fontFamily: "var(--font-sans), sans-serif",
+          }}>Sjekk E-posten Din</h1>
+          <div style={{ width: "3rem", height: "3px", background: "var(--red)", margin: "0 auto 2rem" }} />
+          <p style={{ fontSize: "0.9375rem", lineHeight: 1.8, color: "var(--grey)", marginBottom: "1rem" }}>
+            Vi har sendt en bekreftelseslenke til
+          </p>
+          <p style={{ fontSize: "0.9375rem", fontWeight: 700, color: "var(--navy)", marginBottom: "3rem" }}>
+            {email}
+          </p>
+          <p style={{ fontSize: "0.8125rem", lineHeight: 1.7, color: "var(--grey)", marginBottom: "3rem" }}>
+            Klikk på lenken i e-posten for å bekrefte kontoen din. Sjekk også søppelposten dersom du ikke finner den.
+          </p>
+          <button onClick={() => { setMessage(""); setEmail(""); setPassword(""); setName(""); setIsSignUp(false); }}
+            style={{
+              padding: "0.875rem 2rem", fontSize: "0.75rem", fontWeight: 700,
+              textTransform: "uppercase", letterSpacing: "0.15em",
+              background: "none", color: "var(--navy)", border: "1px solid var(--navy)",
+              fontFamily: "var(--font-mono), monospace", cursor: "pointer",
+            }}>
+            Tilbake til innlogging
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
 
   const inputStyle: React.CSSProperties = {
     width: "100%", padding: "1rem 1.25rem", fontSize: "1rem",
@@ -145,12 +200,6 @@ export default function AuthPage() {
               <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
                 style={{ padding: "0.875rem 1rem", fontSize: "0.8125rem", background: "rgba(192, 57, 43, 0.08)", border: "1px solid rgba(192, 57, 43, 0.25)", color: "var(--red)" }}>
                 {error}
-              </motion.div>
-            )}
-            {message && (
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                style={{ padding: "0.875rem 1rem", fontSize: "0.8125rem", background: "rgba(10, 30, 61, 0.05)", border: "1px solid rgba(10, 30, 61, 0.15)", color: "var(--navy)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <CheckCircle size={14} /> {message}
               </motion.div>
             )}
 
