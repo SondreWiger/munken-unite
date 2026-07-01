@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/auth-context";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Send, Trash2 } from "lucide-react";
@@ -256,15 +257,41 @@ export default function FeelingsPage() {
 
       {/* Footer */}
       <footer style={{
-        borderTop: "1px solid var(--navy)", padding: "clamp(2rem, 4vw, 4rem) clamp(2rem, 8vw, 8rem)",
-        background: "var(--cream-dark)",
+        borderTop: "1px solid var(--navy)", background: "var(--cream-dark)",
       }}>
-        <div className="max-w-[1200px] mx-auto" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "2rem" }}>
-          <div style={{ display: "flex", gap: "2rem" }}>
-            <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--grey)" }}>Munken Unite</span>
-            <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--red)" }}>MMXXV</span>
+        <div className="max-w-[1200px] mx-auto" style={{ padding: "clamp(3rem, 6vw, 5rem) clamp(2rem, 8vw, 8rem)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "clamp(2rem, 4vw, 4rem)", marginBottom: "clamp(2rem, 4vw, 4rem)" }}>
+            <div>
+              <div style={{ width: "2rem", height: "2rem", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--red)", color: "var(--cream)", fontWeight: 900, fontSize: "0.75rem", marginBottom: "1.5rem" }}>M</div>
+              <p style={{ fontSize: "0.8125rem", lineHeight: 1.7, color: "var(--grey)", maxWidth: "16rem" }}>
+                Munken Unite er en plattform for Teaterhuset Munken's ungdom. Vi kjemper for vårt teater.
+              </p>
+            </div>
+            <div>
+              <h4 style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--navy)", marginBottom: "1.5rem" }}>Navigasjon</h4>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                <Link href="/" style={{ fontSize: "0.8125rem", color: "var(--grey)", textDecoration: "none" }}>Hjem</Link>
+                <Link href="/manifesto" style={{ fontSize: "0.8125rem", color: "var(--grey)", textDecoration: "none" }}>Manifest</Link>
+                <Link href="/feelings" style={{ fontSize: "0.8125rem", color: "var(--grey)", textDecoration: "none" }}>Følelser</Link>
+                <Link href="/auth" style={{ fontSize: "0.8125rem", color: "var(--grey)", textDecoration: "none" }}>Logg Inn</Link>
+              </div>
+            </div>
+            <div>
+              <h4 style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--navy)", marginBottom: "1.5rem" }}>Lenker</h4>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                <a href="https://teaterhusetmunken.no/" target="_blank" rel="noopener noreferrer" style={{ fontSize: "0.8125rem", color: "var(--grey)", textDecoration: "none" }}>Teaterhuset Munken ↗</a>
+              </div>
+            </div>
           </div>
-          <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--grey)" }}>Teaterhuset Munken</span>
+          <div style={{ borderTop: "1px solid var(--navy)", paddingTop: "1.5rem", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+            <div style={{ display: "flex", gap: "2rem" }}>
+              <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--grey)" }}>Munken Unite</span>
+              <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--red)" }}>MMXXV</span>
+            </div>
+            <a href="https://northem.group" target="_blank" rel="noopener noreferrer" style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.625rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--grey)", textDecoration: "none" }}>
+              Utviklet av og med <span style={{ color: "var(--navy)", fontWeight: 700 }}>Northem</span>
+            </a>
+          </div>
         </div>
       </footer>
     </div>
